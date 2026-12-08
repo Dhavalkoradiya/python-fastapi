@@ -49,3 +49,27 @@ async def get_by_id(session: SessionDependency, id: int = Path(ge=1)):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Incorrect ID") 
     return todo
 
+@app.put('/api/todos/{id}', response_model=TodoResponse, status_code=status.HTTP_200_OK)
+async def update_todo(todoReq: TodoRequest, session: SessionDependency, id: int = Path(ge=1)):
+    todo = session.get(Todo, id)
+    if not todo:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Incorrect ID")
+
+    todo.title = todoReq.title
+    todo.description = todoReq.description
+    todo.priority = todoReq.priority
+    todo.isDone = todoReq.isDone
+    session.add(todo)
+    session.commit()
+    session.refresh(todo)
+    return todo
+
+@app.delete('/api/todos/{id}', response_model=TodoResponse, status_code=status.HTTP_200_OK)
+async def delete_todo( session: SessionDependency, id: int = Path(ge=1)):
+    todo = session.get(Todo, id)
+    if not todo:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Incorrect ID") 
+
+    session.delete(todo)
+    session.commit()
+    return todo
