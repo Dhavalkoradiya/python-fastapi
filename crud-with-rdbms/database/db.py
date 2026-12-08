@@ -1,5 +1,8 @@
+from contextlib import contextmanager
+from typing import Annotated
 from dotenv import load_dotenv
 import os
+from fastapi import Depends
 from sqlmodel import Session, create_engine, SQLModel
 
 load_dotenv()
@@ -18,6 +21,22 @@ engine = create_engine(DB_URL, echo=True)
 def create_table():
     SQLModel.metadata.create_all(engine)
 
-def get_session():
-    with Session(engine) as session:
+@contextmanager
+def get_session_context():
+    session = Session(engine)
+
+    try:
         yield session
+    except:
+        session.rollback()
+        raise
+    finally:
+        session.close()
+
+
+def get_session():
+    with get_session_context() as session:
+        yield session
+
+
+SessionDependency = Annotated[Session, Depends(get_session)]
