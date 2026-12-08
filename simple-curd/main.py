@@ -6,9 +6,9 @@ app = FastAPI(
 )
 
 TODOS = [
-    {"id": 1, "title": "Buy groceries", "done": False, "priority": "High"},
-    {"id": 2, "title": "Complete assignment", "done": True, "priority": "Medium"},
-    {"id": 3, "title": "Call the doctor", "done": False, "priority": "Low"},
+    {"id": 1, "title": "Buy groceries", "is_done": False, "priority": "High"},
+    {"id": 2, "title": "Complete assignment", "is_done": True, "priority": "Medium"},
+    {"id": 3, "title": "Call the doctor", "is_done": False, "priority": "Low"},
 ]
 
 
@@ -57,4 +57,15 @@ def delete_todo(id: int):
         if todo['id'] == id:
             return TODOS.pop(i)
     raise HTTPException(status_code=404, detail="Todo not found")
-            
+
+
+#Additional
+# Read (status) GET "/api/todos_status"
+@app.get('/api/todos_status')
+def todos_status(is_done: bool):
+    results = []
+    for todo in TODOS:
+        if todo["is_done"] == is_done:
+            results.append(todo)
+
+    return results
