@@ -11,7 +11,18 @@
 
 dependcy 
 pip install sqlmodel
+pip install python-dotenv
+pip install mysql-connector-python
+
+mysql connection string
+```mysql+<driver>://<username>:<password>@<host>:<port>/<database>```
 
 
 dictory struct
 models - all table schema details
+
+
+#### Understanding ```lifespan```
+- Code before yield executes when the application starts.
+- yield indicates that the application is running.
+- Code after yield executes when the application shuts down.
