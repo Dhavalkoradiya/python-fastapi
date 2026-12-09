@@ -12,9 +12,12 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 def hash_password(password: str) -> str:
     return pwd_context.hash(password)
 
-router = APIRouter()
+router = APIRouter(
+    prefix="/api/auth",
+    tags=["Auth"]
+)
 
-@router.post('/api/auth/register', status_code=status.HTTP_201_CREATED, response_model=UserResponse)
+@router.post('/register', status_code=status.HTTP_201_CREATED, response_model=UserResponse)
 async def register(userReq: UserRequest, session: SessionDependency):
     user = User.model_validate(userReq)
 
@@ -29,3 +32,8 @@ async def register(userReq: UserRequest, session: SessionDependency):
     session.commit()
     session.refresh(user)
     return user
+
+
+@router.post("/login", )
+async def login():
+    pass
