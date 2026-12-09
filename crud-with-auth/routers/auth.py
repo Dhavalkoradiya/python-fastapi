@@ -1,4 +1,5 @@
 from fastapi import APIRouter
+from models.User import User
 
 router = APIRouter()
 
