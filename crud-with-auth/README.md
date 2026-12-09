@@ -10,3 +10,6 @@
 - Secure Todo Endpoints with Authentication
 - Implement Change Password Endpoint
 
+
+dependency
+```pip install passlib[bcrypt]"```
