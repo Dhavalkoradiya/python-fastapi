@@ -1,16 +1,20 @@
 from datetime import datetime, timedelta, timezone
-from fastapi import HTTPException, status
+from fastapi import Depends, HTTPException, status
 from sqlmodel import select
 from database.db import SessionDependency
 from models.User import User
 from passlib.context import CryptContext
-from jose import jwt
+from jose import jwt, JWSError
 from dotenv import load_dotenv
 import os
+from typing import Annotated
+from fastapi.security import OAuth2PasswordBearer
+
 
 load_dotenv()
 JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY")
 JWT_ALGO = os.getenv("JWT_ALGO")
+oauth2_bearer = OAuth2PasswordBearer(tokenUrl='/api/auth/login')
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
@@ -50,4 +54,16 @@ async def create_jwt_token(data: dict, expiry_time: timedelta):
 
     return {"access_token" : access_token, "token_type": "bearer"}
 
-    
+
+def decode_token(token):
+    try:
+        payload = jwt.decode(token, key=JWT_SECRET_KEY, algorithms=[JWT_ALGO])
+        return payload
+    except JWSError:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Unauthorized")
+
+async def validate_token(token: Annotated[str, Depends(oauth2_bearer)]):
+    payload = decode_token(token)
+    if payload.get("sub") is None:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Unauthorized")
+    return payload
